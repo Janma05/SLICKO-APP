@@ -1,0 +1,38 @@
+meta {
+  name: Search Sneakers Catalog
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/catalog/products/?search=Nike&category=footwear
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  X-Slicko-PinCode: {{deliveryPin}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.results: isArray
+}
+
+script:post-response {
+  const results = res.body?.results || [];
+  const first = results[0];
+  if (first && first.default_variant && first.default_variant.id) {
+    bru.setEnvVar("variantId", String(first.default_variant.id));
+  }
+}
+
+tests {
+  test("returns Nike Air Force 1 with live variant stock", function() {
+    const results = res.getBody().results || [];
+    expect(results.length).to.be.greaterThan(0);
+    expect(results[0].title).to.include("Nike");
+    expect(results[0].default_variant.selling_price).to.equal("2499.00");
+  });
+}

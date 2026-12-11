@@ -1,0 +1,1 @@
+"""Slicko core Django app."""

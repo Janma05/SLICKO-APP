@@ -1,0 +1,21 @@
+{
+  "name": "slicko-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Slicko — Shop Smart. Live Better. Multi-category Indian e-commerce monorepo (Django 5 + Next.js + Mobile).",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev:api": "uv --directory apps/api run python manage.py runserver 0.0.0.0:8000",
+    "dev:web": "pnpm --filter @slicko/web dev",
+    "dev:mobile": "pnpm --filter @slicko/mobile start",
+    "codegen:api": "pnpm --filter @slicko/api-client generate",
+    "lint": "pnpm -r --if-present lint && uv --directory apps/api run ruff check .",
+    "test": "pnpm -r --if-present test && uv --directory apps/api run pytest",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down -v"
+  }
+}

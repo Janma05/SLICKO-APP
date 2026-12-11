@@ -1,0 +1,6 @@
+{
+  "name": "Slicko",
+  "description": "Shop Smart. Live Better. Modern Indian multi-category e-commerce app with curated fashion, electronics, UPI checkout, and live order tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

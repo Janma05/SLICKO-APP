@@ -1,0 +1,14 @@
+appId: com.aistudio.slicko.kvnrtx
+---
+- launchApp
+- runFlow:
+    when:
+      visible: "1-Tap Demo Login (Yuva Kishore)"
+    commands:
+      - tapOn: "1-Tap Demo Login (Yuva Kishore)"
+- assertVisible: "Bengaluru 560041"
+- assertVisible: "Deals of the Day"
+- tapOn: "Categories"
+- assertVisible: "Shop by Category"
+- tapOn: "Footwear"
+- assertVisible: "Nike Air Force 1 '07 Low"

@@ -1,0 +1,62 @@
+meta {
+  name: Add Item to Cart & Apply SLICKO10 Coupon
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/cart/coupon/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+  X-Slicko-PinCode: {{deliveryPin}}
+}
+
+script:pre-request {
+  const axios = require("axios");
+  const baseUrl = bru.getEnvVar("baseUrl");
+  const token = bru.getEnvVar("accessToken");
+  const variantId = Number(bru.getEnvVar("variantId") || 1);
+
+  await axios.post(
+    `${baseUrl}/api/v1/cart/items/`,
+    { variant_id: variantId, quantity: 1, increment: false },
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    }
+  );
+}
+
+body:json {
+  {
+    "code": "{{couponCode}}"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.coupon_code: eq SLICKO10
+  res.body.coupon_discount: eq 250.00
+  res.body.gst_rate_percent: eq 18
+}
+
+tests {
+  test("applies SLICKO10 -₹250 discount and computes 18% GST", function() {
+    const body = res.getBody();
+    expect(body.item_count).to.be.greaterThan(0);
+    expect(Number(body.coupon_discount)).to.equal(250);
+    expect(Number(body.gst_amount)).to.be.greaterThan(0);
+    expect(Number(body.grand_total)).to.be.greaterThan(0);
+  });
+}

@@ -1,0 +1,71 @@
+{
+  "entities": {
+    "UserCloudSnapshot": {
+      "title": "UserCloudSnapshot",
+      "description": "Cloud-synced SLICKO user profile, wallet balance, coins, Bengaluru PIN, language, and wishlist slugs.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner" },
+        "displayName": { "type": "string", "description": "Shopper display name" },
+        "email": { "type": "string", "description": "Shopper email address" },
+        "walletBalanceInr": { "type": "integer", "description": "Smart Wallet balance in INR" },
+        "slickoCoins": { "type": "integer", "description": "Loyalty coins count" },
+        "selectedPinCode": { "type": "string", "description": "6-digit Indian delivery PIN code" },
+        "appLanguage": { "type": "string", "enum": ["EN", "KN", "HI"], "description": "Selected regional UI language" },
+        "wishlistSlugs": { "type": "array", "description": "Bounded list of up to 50 wishlisted product slugs" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "walletBalanceInr", "slickoCoins", "selectedPinCode", "appLanguage", "wishlistSlugs", "createdAt", "updatedAt"]
+    },
+    "SharedLookCloudPoll": {
+      "title": "SharedLookCloudPoll",
+      "description": "Cloud-synced WhatsApp Friends Outfit Poll with live votes and friend style notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Firebase Auth UID of poll creator" },
+        "token": { "type": "string", "description": "Shareable poll token matching document ID" },
+        "title": { "type": "string", "description": "Poll headline" },
+        "createdBy": { "type": "string", "description": "Creator first name" },
+        "publicPoll": { "type": "boolean", "description": "Whether signed-in friends with the link can view, vote, and comment" },
+        "items": { "type": "array", "description": "Up to 12 outfit vote item maps" },
+        "comments": { "type": "array", "description": "Up to 40 friend comment maps" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["ownerId", "token", "title", "createdBy", "publicPoll", "items", "comments", "createdAt", "updatedAt"]
+    },
+    "TrialBagCloudOrder": {
+      "title": "TrialBagCloudOrder",
+      "description": "Bengaluru 60-Min Try-Before-You-Buy doorstep trial bag record scoped to the owner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner" },
+        "pinCode": { "type": "string", "description": "Bengaluru PIN code" },
+        "hubName": { "type": "string", "description": "Fulfilling dark-store hub name" },
+        "slotLabel": { "type": "string", "description": "Selected trial slot label" },
+        "depositInr": { "type": "integer", "description": "Refundable trial deposit in INR" },
+        "status": { "type": "string", "enum": ["PACKING", "EN_ROUTE_60_MIN", "DOORSTEP_TRIAL", "SETTLED"], "description": "Trial lifecycle state" },
+        "itemSlugs": { "type": "array", "description": "Up to 3 product slugs in the trial bag" },
+        "keptSlugs": { "type": "array", "description": "Up to 3 kept product slugs" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "pinCode", "hubName", "slotLabel", "depositInr", "status", "itemSlugs", "keptSlugs", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserCloudSnapshot" },
+      "description": "Owner-isolated SLICKO shopper cloud sync profile."
+    },
+    "/users/{userId}/trial_bags/{bagId}": {
+      "schema": { "$ref": "#/entities/TrialBagCloudOrder" },
+      "description": "Owner-isolated Bengaluru Try-Before-You-Buy 60-minute trial bags."
+    },
+    "/shared_looks/{token}": {
+      "schema": { "$ref": "#/entities/SharedLookCloudPoll" },
+      "description": "Live cloud-synced WhatsApp Friends Outfit Polls with real-time votes and comments."
+    }
+  }
+}

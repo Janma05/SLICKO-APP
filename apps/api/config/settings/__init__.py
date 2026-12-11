@@ -1,0 +1,1 @@
+"""Slicko Django settings package."""

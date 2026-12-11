@@ -1,0 +1,46 @@
+appId: com.aistudio.slicko.kvnrtx
+name: "Slicko Next-Gen AI Discovery, Express 60-Min & AR Try-On Flow"
+---
+- launchApp
+- assertVisible: "Sign in"
+- tapOn:
+    id: "demo_login_button"
+- assertVisible:
+    id: "express_60_min_banner"
+# 1. Toggle Express 60-Min Bengaluru Dark Store mode
+- tapOn:
+    id: "express_60_min_switch"
+- assertVisible: "45 mins"
+# 2. Claim Daily Check-In Streak coins
+- scrollUntilVisible:
+    element:
+      id: "daily_checkin_button"
+    direction: DOWN
+- tapOn:
+    id: "daily_checkin_button"
+# 3. Open Floating Ask Slicko AI Co-Pilot
+- tapOn:
+    id: "ask_slicko_fab"
+- assertVisible: "Slicko AI Co-Pilot"
+- tapOn: "Build me a ₹5,000 gym starter kit"
+- back
+# 4. Open a Product Detail page, inspect AI Fit Confidence & AR Try-On trigger
+- scrollUntilVisible:
+    element: "Nike Air Zoom Pegasus"
+    direction: DOWN
+- tapOn: "Nike Air Zoom Pegasus"
+- assertVisible:
+    id: "pdp_try_ar_button"
+- assertVisible:
+    id: "fit_confidence_badge"
+# 5. Scroll to Price History Sparkline & AI Review Summary Cloud
+- scrollUntilVisible:
+    element:
+      id: "price_history_sparkline"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "ai_review_summary_button"
+    direction: DOWN
+- tapOn:
+    id: "pdp_add_to_cart_button"

@@ -1,0 +1,50 @@
+appId: com.aistudio.slicko.kxmpzq
+name: "Slicko Mobile E2E 02 — Cart, SLICKO10 Coupon Sheet & Slide-to-Pay Checkout"
+tags:
+  - mobile
+  - checkout
+  - payments
+---
+- launchApp
+
+# 1. Ensure an item is in Cart and open the Cart tab
+- tapOn: "Cart"
+- runFlow:
+    when:
+      visible: "Your cart is empty"
+    commands:
+      - tapOn: "Home"
+      - tapOn: "Nike Air Force 1"
+      - tapOn: "Add to Cart"
+      - tapOn: "Cart"
+
+# 2. Open Coupons Bottom Sheet and apply SLICKO10 (-₹250)
+- assertVisible: "Apply Coupon"
+- tapOn: "Apply Coupon"
+- assertVisible: "SLICKO10"
+- tapOn: "SLICKO10"
+- assertVisible: "-₹250"
+- assertVisible: "GST (18%)"
+
+# 3. Proceed to Bengaluru Checkout
+- tapOn: "Proceed to Checkout"
+- assertVisible: "560041"
+- assertVisible: "UPI"
+
+# 4. Verify UPI VPA handle
+- tapOn:
+    text: "Verify"
+    optional: true
+
+# 5. Execute Reanimated Slide-to-Pay Checkout Gesture across bottom rail
+- assertVisible: "Slide to Pay"
+- swipe:
+    start: "15%, 90%"
+    end: "88%, 90%"
+    duration: 600
+
+# 6. Verify Order Confirmation Card with #SLK Order ID & View Orders
+- assertVisible: "#SLK"
+- assertVisible: "Order Confirmed"
+- tapOn: "View Orders"
+- assertVisible: "Track"

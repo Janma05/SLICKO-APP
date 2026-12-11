@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Slicko</string>
+    <string name="tagline">Shop Smart. Live Better.</string>
+    <string name="deliver_to_prefix">Deliver to</string>
+    <string name="search_placeholder">Search sneakers, earbuds, brands...</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_categories">Categories</string>
+    <string name="tab_cart">Cart</string>
+    <string name="tab_orders">Orders</string>
+    <string name="tab_profile">Profile</string>
+    <string name="create_account_cta">Create Slicko Account</string>
+    <string name="proceed_to_checkout">Proceed to Checkout</string>
+    <string name="pay_now">Pay Now</string>
+    <string name="order_placed_title">Order Placed Successfully!</string>
+    <string name="ssl_pci_badge">256-bit SSL encrypted • PCI DSS compliant</string>
+    <string name="widget_slicko_description">Live Smart Wallet balance, Bengaluru 60-Min order ETA, and quick Snap-to-Shop shortcuts.</string>
+</resources>

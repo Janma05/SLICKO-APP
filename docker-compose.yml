@@ -1,0 +1,146 @@
+name: slicko
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: slicko_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-slicko_db}
+      POSTGRES_USER: ${POSTGRES_USER:-slicko}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-slicko_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - slicko_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-slicko} -d ${POSTGRES_DB:-slicko_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  redis:
+    image: redis:7-alpine
+    container_name: slicko_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - slicko_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: slicko_api
+    restart: unless-stopped
+    command: >
+      sh -c "uv run python manage.py migrate --noinput &&
+             uv run python manage.py seed_slicko &&
+             uv run python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./apps/api:/app
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.local
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-slicko-local-dev-secret-change-in-prod}
+      DATABASE_URL: postgres://${POSTGRES_USER:-slicko}:${POSTGRES_PASSWORD:-slicko_dev_password}@db:5432/${POSTGRES_DB:-slicko_db}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-slicko_db}
+      POSTGRES_USER: ${POSTGRES_USER:-slicko}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-slicko_dev_password}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery_worker:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: slicko_celery_worker
+    restart: unless-stopped
+    command: uv run celery -A config worker -l info
+    volumes:
+      - ./apps/api:/app
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.local
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-slicko-local-dev-secret-change-in-prod}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-slicko_db}
+      POSTGRES_USER: ${POSTGRES_USER:-slicko}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-slicko_dev_password}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  celery_beat:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: slicko_celery_beat
+    restart: unless-stopped
+    command: uv run celery -A config beat -l info
+    volumes:
+      - ./apps/api:/app
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.local
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-slicko-local-dev-secret-change-in-prod}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-slicko_db}
+      POSTGRES_USER: ${POSTGRES_USER:-slicko}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-slicko_dev_password}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    image: node:20-alpine
+    container_name: slicko_web
+    working_dir: /workspace
+    restart: unless-stopped
+    command: >
+      sh -c "corepack enable &&
+             pnpm install --frozen-lockfile || pnpm install &&
+             pnpm --filter @slicko/web dev --hostname 0.0.0.0 --port 3000"
+    volumes:
+      - .:/workspace
+      - slicko_node_modules:/workspace/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      INTERNAL_API_URL: http://api:8000
+      WATCHPACK_POLLING: "true"
+    depends_on:
+      - api
+
+volumes:
+  slicko_pgdata:
+  slicko_redisdata:
+  slicko_node_modules:

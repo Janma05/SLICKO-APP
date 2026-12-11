@@ -1,0 +1,57 @@
+appId: com.aistudio.slicko.kxmpzq
+name: "Slicko Mobile E2E 01 — Demo Login, Story Drop Rings, Histogram Filter & Swipe-to-Wishlist"
+tags:
+  - mobile
+  - smoke
+  - browse
+---
+- launchApp:
+    clearState: true
+
+# 1. Verify Home Feed & Demo Login state
+- assertVisible: "Slicko"
+- runFlow:
+    when:
+      visible: "Demo Login"
+    commands:
+      - tapOn: "Demo Login"
+      - assertVisible: "Yuva Kishore"
+
+# 2. Tap Story-Style "Drop & Deal" Rings & Shop This Look CTA
+- assertVisible: "Flash Drops"
+- tapOn: "Flash Drops"
+- assertVisible: "Shop This Look"
+- tapOn: "Shop This Look"
+
+# 3. Open Shop / Filter & interact with Visual Price Histogram Filter Sheet
+- tapOn:
+    text: "Shop"
+    optional: true
+- assertVisible: "Filter"
+- tapOn: "Filter"
+- assertVisible: "Price Range"
+- tapOn:
+    text: "Sneakers"
+    optional: true
+- tapOn: "Apply Filters"
+
+# 4. Swipe product card right-to-left / tap heart for Wishlist feedback
+- assertVisible: "Nike Air Force 1"
+- swipe:
+    start: "80%, 55%"
+    end: "20%, 55%"
+    duration: 450
+- assertVisible:
+    text: "Saved to Wishlist"
+    optional: true
+
+# 5. Open Product Detail & confirm UK 9 variant selection
+- tapOn: "Nike Air Force 1"
+- assertVisible: "₹2,499"
+- tapOn:
+    text: "UK 9"
+    optional: true
+- tapOn: "Add to Cart"
+- assertVisible:
+    text: "Added to cart"
+    optional: true

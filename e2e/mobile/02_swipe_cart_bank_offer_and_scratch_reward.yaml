@@ -1,0 +1,59 @@
+appId: com.aistudio.slicko.kvnrtx
+name: "Slicko Next-Gen Cart Bank Offer Maximizer, UPI AutoPay & Post-Order Scratch Card"
+---
+- launchApp
+- tapOn:
+    id: "demo_login_button"
+# 1. Navigate to Cart tab
+- tapOn:
+    id: "tab_cart"
+- assertVisible:
+    id: "whatsapp_cart_sync_button"
+# 2. Open Bank & Card Offer Maximizer and apply best bank offer
+- tapOn:
+    id: "open_bank_maximizer_button"
+- assertVisible: "Bank & Card Offer Maximizer"
+- tapOn: "HDFC Bank Credit Card"
+# 3. Proceed to Checkout
+- tapOn:
+    id: "proceed_to_checkout_button"
+- assertVisible: "Checkout & Payment"
+# 4. Enable UPI AutoPay Mandate & preview Split Bill with Friends
+- scrollUntilVisible:
+    element:
+      id: "upi_autopay_switch"
+    direction: DOWN
+- tapOn:
+    id: "upi_autopay_switch"
+- tapOn:
+    id: "split_bill_button"
+- assertVisible: "Split Bill with Friends"
+- back
+# 5. Verify UPI ID and place order via Slide-to-Pay
+- scrollUntilVisible:
+    element:
+      id: "verify_upi_button"
+    direction: DOWN
+- tapOn:
+    id: "verify_upi_button"
+- swipe:
+    start: "18%,90%"
+    end: "86%,90%"
+    duration: 450
+# 6. Verify Order Success & Post-Checkout Haptic Scratch Card
+- assertVisible:
+    id: "confirmed_order_number"
+- scrollUntilVisible:
+    element:
+      id: "post_order_scratch_card"
+    direction: DOWN
+- tapOn:
+    id: "post_order_scratch_card"
+# 7. Track Order & verify Open-Box Delivery Checklist
+- tapOn:
+    id: "success_track_order_button"
+- scrollUntilVisible:
+    element:
+      id: "open_box_checklist_card"
+    direction: DOWN
+- assertVisible: "Open-Box Delivery Verification"

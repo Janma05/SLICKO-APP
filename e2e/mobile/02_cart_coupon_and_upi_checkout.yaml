@@ -1,0 +1,19 @@
+appId: com.aistudio.slicko.kvnrtx
+---
+- launchApp
+- tapOn: "Nike Air Force 1 '07 Low"
+- tapOn: "UK 9"
+- tapOn:
+    id: "pdp_add_to_cart_button"
+- tapOn: "View Cart"
+- assertVisible: "Your Cart"
+- tapOn:
+    id: "quick_apply_slicko10"
+- assertVisible: "SLICKO10 applied"
+- tapOn: "Proceed to Checkout"
+- assertVisible: "Checkout & Payment"
+- tapOn: "Verify"
+- tapOn: "Pay Now"
+- assertVisible: "Order Placed Successfully!"
+- tapOn: "Track Order"
+- assertVisible: "Track Your Order"

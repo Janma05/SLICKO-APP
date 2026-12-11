@@ -1,0 +1,152 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserCloudSnapshot(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+             data.walletBalanceInr is int && data.walletBalanceInr >= 0 && data.walletBalanceInr <= 500000 &&
+             data.slickoCoins is int && data.slickoCoins >= 0 && data.slickoCoins <= 1000000 &&
+             data.selectedPinCode is string && data.selectedPinCode.size() == 6 && data.selectedPinCode.matches('^[0-9]{6}$') &&
+             data.appLanguage in ['EN', 'KN', 'HI'] &&
+             data.wishlistSlugs is list && data.wishlistSlugs.size() <= 50 &&
+             (data.wishlistSlugs.size() == 0 || data.wishlistSlugs[0] is string) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTrialBag(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.pinCode is string && data.pinCode.size() == 6 && data.pinCode.matches('^[0-9]{6}$') &&
+             data.hubName is string && data.hubName.size() >= 1 && data.hubName.size() <= 80 &&
+             data.slotLabel is string && data.slotLabel.size() >= 1 && data.slotLabel.size() <= 80 &&
+             data.depositInr is int && data.depositInr >= 0 && data.depositInr <= 2000 &&
+             data.status in ['PACKING', 'EN_ROUTE_60_MIN', 'DOORSTEP_TRIAL', 'SETTLED'] &&
+             data.itemSlugs is list && data.itemSlugs.size() >= 1 && data.itemSlugs.size() <= 3 &&
+             data.itemSlugs[0] is string &&
+             data.keptSlugs is list && data.keptSlugs.size() <= 3 &&
+             (data.keptSlugs.size() == 0 || data.keptSlugs[0] is string) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSharedLookPoll(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.token is string && isValidId(data.token) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 60 &&
+             data.publicPoll is bool &&
+             data.items is list && data.items.size() >= 1 && data.items.size() <= 12 &&
+             data.items[0] is map &&
+             data.comments is list && data.comments.size() <= 40 &&
+             (data.comments.size() == 0 || data.comments[0] is map) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // 1. Owner-isolated user cloud snapshot
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'walletBalanceInr', 'slickoCoins', 'selectedPinCode', 'appLanguage', 'wishlistSlugs', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'walletBalanceInr', 'slickoCoins', 'selectedPinCode', 'appLanguage', 'wishlistSlugs', 'createdAt', 'updatedAt']) &&
+                       isValidUserCloudSnapshot(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserCloudSnapshot(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'walletBalanceInr', 'slickoCoins', 'selectedPinCode', 'appLanguage', 'wishlistSlugs', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // 2. Owner-isolated Bengaluru 60-Min Try-Before-You-Buy trial bags
+      match /trial_bags/{bagId} {
+        allow get: if isOwner(userId) && isValidId(bagId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(bagId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'pinCode', 'hubName', 'slotLabel', 'depositInr', 'status', 'itemSlugs', 'keptSlugs', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'pinCode', 'hubName', 'slotLabel', 'depositInr', 'status', 'itemSlugs', 'keptSlugs', 'createdAt', 'updatedAt']) &&
+                         isValidTrialBag(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(bagId) &&
+                         isValidTrialBag(incoming()) &&
+                         existing().status != 'SETTLED' &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'keptSlugs', 'slotLabel', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(bagId);
+      }
+    }
+
+    // 3. Live Cloud-Synced WhatsApp Friends' Outfit Polls
+    match /shared_looks/{token} {
+      allow get: if isSignedIn() && isValidId(token) && (existing().ownerId == request.auth.uid || existing().publicPoll == true);
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isSignedIn() &&
+                       isValidId(token) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().token == token &&
+                       incoming().keys().hasAll(['ownerId', 'token', 'title', 'createdBy', 'publicPoll', 'items', 'comments', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerId', 'token', 'title', 'createdBy', 'publicPoll', 'items', 'comments', 'createdAt', 'updatedAt']) &&
+                       isValidSharedLookPoll(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(token) &&
+                       isValidSharedLookPoll(incoming()) &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().token == existing().token &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action 1: Owner updates title, items, comments, or poll visibility
+                         (existing().ownerId == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'publicPoll', 'items', 'comments', 'updatedAt'])) ||
+                         // Action 2: Authenticated friend casts a vote or adds a style note on an active public poll
+                         (existing().publicPoll == true &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['items', 'comments', 'updatedAt']))
+                       );
+
+      allow delete: if isSignedIn() && isValidId(token) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

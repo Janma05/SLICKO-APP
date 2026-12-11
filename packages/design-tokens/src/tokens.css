@@ -1,0 +1,81 @@
+:root {
+  /* Royal Bridal Garnet & Warm Alabaster Light Mode Tokens */
+  --slicko-garnet: #6B141A;
+  --slicko-garnet-pressed: #520E13;
+  --slicko-garnet-soft: #F7E4E6;
+  --slicko-gold: #C59B27;
+  --slicko-gold-bright: #E2B84B;
+  --slicko-gold-soft: #FCF6E3;
+
+  /* Preserved Emerald & Espresso Semantic Tokens (Non-Destructive) */
+  --slicko-emerald: #0F6B4E;
+  --slicko-emerald-pressed: #137A58;
+  --slicko-emerald-bright: #28A77E;
+  --slicko-espresso: #261215;
+  --slicko-espresso-pressed: #1A0A0D;
+
+  /* L0 Alabaster Canvas, L1 Porcelain Cards, L2 Selective Frosted Glass & Hairlines */
+  --slicko-canvas: #FAF6F2;
+  --slicko-card: #FFFFFF;
+  --slicko-glass-bg: rgba(250, 246, 242, 0.78);
+  --slicko-glass-strong: rgba(255, 255, 255, 0.92);
+  --slicko-glass-specular: rgba(255, 255, 255, 0.72);
+  --slicko-border: rgba(107, 20, 26, 0.10);
+  --slicko-border-subtle: #EAE0D8;
+  --slicko-ink-primary: #261215;
+  --slicko-ink-secondary: #6A4F54;
+  --slicko-shimmer-base: #F2EAE3;
+  --slicko-shimmer-highlight: #FBF7F3;
+  --slicko-card-shadow: 0 8px 24px -10px rgba(38, 18, 21, 0.08), 0 2px 6px -2px rgba(38, 18, 21, 0.04);
+
+  --slicko-status-delivered-bg: #ECFDF5;
+  --slicko-status-delivered-fg: #047857;
+  --slicko-status-shipped-bg: #FFFBEB;
+  --slicko-status-shipped-fg: #B45309;
+  --slicko-status-processing-bg: #F0F9FF;
+  --slicko-status-processing-fg: #0369A1;
+  --slicko-status-rose-bg: #FFF1F2;
+  --slicko-status-rose-fg: #BE123C;
+
+  --slicko-font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --slicko-font-editorial: "Playfair Display", Georgia, serif;
+  --slicko-font-sans: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+
+.dark,
+[data-theme="dark"] {
+  /* Velvet Night & Champagne Gold (#12080C) Dark Mode Tokens */
+  --slicko-garnet: #E2B84B;
+  --slicko-garnet-pressed: #C59B27;
+  --slicko-garnet-soft: #2B151D;
+  --slicko-gold: #E2B84B;
+  --slicko-gold-bright: #F1CF6B;
+  --slicko-gold-soft: #2B2111;
+
+  --slicko-canvas: #12080C;
+  --slicko-card: #1E0F15;
+  --slicko-glass-bg: rgba(30, 15, 21, 0.78);
+  --slicko-glass-strong: rgba(30, 15, 21, 0.92);
+  --slicko-glass-specular: rgba(226, 184, 75, 0.34);
+  --slicko-border: rgba(226, 184, 75, 0.20);
+  --slicko-border-subtle: #381F28;
+  --slicko-ink-primary: #F8EFEA;
+  --slicko-ink-secondary: #C8B5BC;
+  --slicko-shimmer-base: #2A161E;
+  --slicko-shimmer-highlight: #3B202A;
+  --slicko-card-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55), 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+
+  --slicko-status-delivered-bg: #0C2E22;
+  --slicko-status-delivered-fg: #6EE7B7;
+  --slicko-status-shipped-bg: #2F210B;
+  --slicko-status-shipped-fg: #FCD34D;
+  --slicko-status-processing-bg: #0B2536;
+  --slicko-status-processing-fg: #7DD3FC;
+  --slicko-status-rose-bg: #341118;
+  --slicko-status-rose-fg: #FDA4AF;
+}
+
+.slicko-tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
